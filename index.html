@@ -1547,21 +1547,6 @@ S.newUnis.forEach(u=>{ if(!UNIS.some(x=>x.id===u.id)) UNIS.push(u); });
 function save(){ try{localStorage.setItem(SEED_VER,JSON.stringify(S));}catch(e){} }
 function resetDemo(){ localStorage.removeItem(SEED_VER); if(window.DEMO&&window.resetDemoData) return window.resetDemoData(); S=seedState(); toast("Reset complete"); location.hash="#/"; render(); }
 
-/* The athlete and university portals keep their own state in the browser.
-   Give a first-time demo visitor something to look at. */
-function demoPortalSeed(){
-  const a=S.athId, t=Date.now(), d=86400e3;
-  if(!a||S.notifs.length) return;
-  S.likes=[{a,u:"stirling",t:t-d*2},{a,u:"edinburgh",t:t-d*5}];
-  S.threads=[{id:"t1",u:"stirling",a,msgs:[
-    {f:"uni",x:"Hi, I'm from International Admissions at Stirling. Your profile caught our women's football coach's eye. Are you free for a short call this week?",t:t-d*1.6},
-    {f:"ath",x:"Thanks for reaching out. Thursday or Friday afternoon UK time works for me.",t:t-d*1.5}]}];
-  S.notifs=[{ic:"view",x:"<b>University of Stirling</b> viewed your profile",t:t-3600e3*2,a},
-    {ic:"msg",x:"New message from <b>University of Stirling</b>",t:t-d*1.6,a},
-    {ic:"save",x:"<b>University of Stirling</b> saved you to a shortlist",t:t-d*2,a}];
-  S.views={[a]:9};
-}
-
 /* helpers */
 const $=s=>document.querySelector(s);
 function toggleSB(){ S.sbCollapsed=!S.sbCollapsed; save(); render(); }
@@ -1655,28 +1640,10 @@ function render(){
   if(h==="#/forgot"){ root.innerHTML=forgotScreen(); return; }
   if(h==="#/login"){ root.innerHTML=adminLogin(); return; }
   if(h.startsWith("#/admin")){ if(!S.adminAuthed){ root.innerHTML=adminLogin(); return; } S.role="admin"; save(); root.innerHTML=adminFrame(h); afterRender(h); return; }
-  /* Portals deactivated for the first demo — restore these two lines to re-enable. */
-  if(h.startsWith("#/uni")||h.startsWith("#/ath")){ root.innerHTML=gate(); return; }
-  root.innerHTML=gate();
+  /* The university and athlete portals are not routed yet: staff sign-in is the front door. */
+  root.innerHTML=adminLogin();
 }
 
-/* ROLE PICKER (approved — unchanged) */
-function gate(){return `
-<div class="gate ${appScope()}"><div class="ghost">TL</div>
-  <div class="gate-theme">${themeBtn("")}</div>
-  <div class="gate-staff"><a onclick="go('#/login')">Staff sign in</a></div>
-  <img src="${themeLogo()}" alt="Touchline">
-  <div class="gate-cards">
-    <button class="gcard">
-      <div class="ic">${ico('building',22)}</div>
-      <h2>University Portal</h2>
-    </button>
-    <button class="gcard">
-      <div class="ic">${ico('user',22)}</div>
-      <h2>Athlete Portal</h2>
-    </button>
-  </div>
-</div>`;}
 
 /* UNIVERSITY PORTAL (dark) */
 const UNAV=[["dashboard","dash","Dashboard"],["search","search","Talent Search"],["shortlist","bookmark","Shortlists"],["leads","heart","Interested In You"],["messages","mail","Messages"],["plan","case","Plan & Usage"]];
@@ -2402,7 +2369,6 @@ function adminLogin(){
       <div id="al-err" style="display:none;color:var(--red-br);font-size:13px;font-weight:600;margin-top:12px"></div>
       <button class="btn" id="al-go" style="width:100%;justify-content:center;margin-top:18px" onclick="adminSignIn()">Sign in</button>
       <div class="al-back"><a onclick="FORGOT={email:(($('#al-email')||{}).value||'').trim(),sent:false};go('#/forgot')">Forgot your password?</a></div>
-      <div class="al-back" style="margin-top:8px"><a onclick="go('#/')">← Back to Touchline</a></div>
     </div>
   </div>`;
 }
@@ -4561,7 +4527,7 @@ render();
   PIPE_CHECKING=false;
   if(!PIPE_LIVE&&S.adminAuthed){ S.adminAuthed=false; save(); }
   if(location.hash.startsWith('#/admin')) render();
-  if(!byId(ATH,S.athId)&&ATH.length){ S.athId=ATH[0].id; demoPortalSeed(); save(); }
+  if(!byId(ATH,S.athId)&&ATH.length){ S.athId=ATH[0].id; save(); }
   if(ok){
     render();
     console.info('Touchline: live data loaded —', UNIS.length, 'universities,', ATH.length, 'athletes');

@@ -11,7 +11,7 @@
  * localStorage, so each visitor gets their own copy. "Reset demo" clears it.
  */
 (function () {
-  const KEY = "touchline_demo_db_v1";
+  const KEY = "touchline_demo_db_v2";
   const DAY = 86400e3;
   const now = Date.now();
   const iso = (t) => new Date(t).toISOString();
@@ -33,6 +33,7 @@
     ["Pine Ridge State", "NCAA D-II"], ["Halden University", "NCAA D-I"],
     ["Marlow Community College", "NJCAA"], ["St. Bramwell University", "NCAA D-III"],
   ];
+  const CONFERENCES = ["Northern Lakes", "Old Colony", "Great Divide", "Tri-Rivers"];
   const FIRST_W = ["Ava", "Maddie", "Chloe", "Nina", "Erin", "Tess", "Lena", "Jordan", "Riley", "Sophie"];
   const FIRST_M = ["Luca", "Owen", "Mateo", "Caleb", "Finn", "Marcus", "Theo", "Ethan", "Kai", "Noah"];
   const LAST = ["Hartley", "Moreno", "Fitzgerald", "Okafor", "Lindqvist", "Delaney", "Brennan", "Castellano",
@@ -50,24 +51,31 @@
       const [school, div] = COLLEGES[i % COLLEGES.length];
       const [pos, line] = POS[i % 4];
       const name = `${(w ? FIRST_W : FIRST_M)[i % 10]} ${LAST[i]}`;
-      const gp = 40 + Math.floor(rnd() * 40), g = line === "GK" ? 0 : Math.floor(rnd() * (line === "FW" ? 30 : 10));
-      const a = line === "GK" ? 0 : Math.floor(rnd() * 15);
-      const seasons = [2026, 2025, 2024, 2023].map((y) => {
-        const sgp = Math.max(4, Math.round(gp / 4 + (rnd() - 0.5) * 6));
-        const sg = Math.round(g / 4), sa = Math.round(a / 4);
-        return [String(y), sgp, Math.max(0, sgp - 3), sg, sa, sg * 2 + sa, sg * 4 + 3, ".000", sg * 2 + 1, ".000", "0", "0-0", String(sgp * 70)];
+      const between = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+      const pct = (n, d) => (d ? (n / d).toFixed(3).replace(/^0/, "") : ".000");
+      const rate = { FW: [4, 13, 1, 7], MF: [1, 6, 2, 9], DF: [0, 2, 0, 4], GK: [0, 0, 0, 0] }[line];
+      const seasons = [2026, 2025, 2024, 2023].map((y, k) => {
+        const sgp = between(14, 21), gs = Math.max(0, sgp - between(0, k === 3 ? 10 : 4));
+        const sg = between(rate[0], rate[1]), sa = between(rate[2], rate[3]);
+        const sog = sg + between(3, 12), sh = sog + between(6, 24);
+        const min = gs * between(74, 88) + (sgp - gs) * between(15, 35);
+        return [String(y), sgp, gs, sg, sa, sg * 2 + sa, sh, pct(sg, sh), sog, pct(sog, sh), String(Math.min(sg, between(0, 4))), "0-0", min];
       });
+      const sum = (c) => seasons.reduce((t, r) => t + Number(r[c]), 0);
+      const gp = sum(1), g = sum(3), a = sum(4), mins = sum(12);
+      const total = ["Career", gp, sum(2), g, a, sum(5), sum(6), pct(g, sum(6)), sum(8), pct(sum(8), sum(6)), String(sum(10)), "0-0", mins.toLocaleString("en-US")];
+      seasons.forEach((r) => { r[12] = r[12].toLocaleString("en-US"); });
       out.push({
         id: uuid(), name, sport: w ? "wsoc" : "msoc", position: pos, jersey: String(2 + i), school, team: null,
-        division: div, conference: "—", height: `5-${6 + (i % 6)}`, hometown: pick(["Portland, OR", "Austin, TX", "Columbus, OH", "Denver, CO", "Raleigh, NC", "Madison, WI"]),
+        division: div, conference: CONFERENCES[i % CONFERENCES.length], height: `5-${6 + (i % 6)}`, hometown: pick(["Portland, OR", "Austin, TX", "Columbus, OH", "Denver, CO", "Raleigh, NC", "Madison, WI"]),
         major: pick(["Business", "Kinesiology", "Psychology", "Biology", "Economics", "Sport Management"]),
         gpa: Math.round((3 + rnd() * 0.9) * 10) / 10, grad_year: 2027, seeking_level: pick(["Postgraduate", "Undergraduate"]),
         seeking_region: "Scotland", photo_url: null, status: i % 5 === 4 ? "pending" : "verified",
         stats: {
           strip: line === "GK"
             ? [[String(gp), "GP"], [String(150 + Math.floor(rnd() * 80)), "Saves"], [".78" + (i % 9), "SV%"], [String(8 + i % 9), "Shutouts"], ["1.1" + (i % 9), "GAA"]]
-            : [[String(gp), "GP"], [String(g), "Goals"], [String(a), "Assists"], [String(g * 2 + a), "Points"], [String(gp * 70), "Min"]],
-          career: line === "GK" ? [] : seasons, tot: null, highs: null,
+            : [[String(gp), "GP"], [String(g), "Goals"], [String(a), "Assists"], [String(g * 2 + a), "Points"], [mins.toLocaleString("en-US"), "Min"]],
+          career: line === "GK" ? [] : seasons, tot: line === "GK" ? null : total, highs: null,
           schools: [{ school, team: "", from: 2023, to: 2026, seasons: 4, url: "" }],
         },
         created_at: iso(now - (40 - i * 2) * DAY), updated_at: iso(now - i * DAY),
@@ -131,9 +139,11 @@
   }
 
   /* ---------- database ---------- */
-  let DB = null;
-  async function load() {
-    if (DB) return DB;
+  let DB = null, loading = null;
+  // Several queries run at boot. They must share one load, or each would
+  // generate its own athletes and the prospect links would not match.
+  const load = () => (DB ? Promise.resolve(DB) : (loading = loading || build()));
+  async function build() {
     try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.universities) return (DB = s); } catch (e) {}
     const base = await fetch("demo/seed.json").then((r) => r.json());
     const aths = athletes(), p = pipeline(aths);

@@ -1,12 +1,12 @@
 # Touchline
 
-A recruitment CRM and two-sided directory that helps a small agency move US college footballers into UK university programmes.
+A recruitment CRM that helps a small agency move US college footballers into UK university programmes.
 
 ![Touchline](docs/screenshot.png)
 
 ## What it does
 
-Touchline is the internal system for a sports-recruitment agency, plus the portals its athletes and partner universities use. Staff track every lead through a sales pipeline, from first call to signed contract, and see where the business stands on a dashboard. Athletes get a profile built from their college roster page. Universities browse athletes and keep shortlists.
+Touchline is the staff console for a sports-recruitment agency. Staff track every lead through a sales pipeline, from first call to signed contract, and see where the business stands on a dashboard. Each player has a profile built from their college roster page, and a directory of Scottish universities holds the figures and course lists staff need when matching a player to a programme.
 
 This repository is a sanitised demo of a system I built for a real agency, which uses the production version day to day. The client's name, branding and data have been removed. Every athlete and lead in the demo is fictional. The university figures and course lists are real public data from HESA.
 
@@ -76,4 +76,5 @@ Known limitations:
 
 - The front end is a single file of about 320 KB. Splitting it into modules, with a build step, is the next piece of work.
 - There are no automated tests. The importer was checked by hand against around 60 real roster pages across the three platforms.
+- The athlete and university portals are only partly built. Their code is in `index.html`, but they are not routed, so the staff console is the only part you can open.
 - Calendly is polled rather than pushed. Webhooks need a token with the webhook permission.
