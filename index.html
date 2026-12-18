@@ -1634,8 +1634,13 @@ function go(h){location.hash=h;}
 window.addEventListener("hashchange",render);
 
 function render(){
-  const h=location.hash||"#/";
+  let h=location.hash||"#/";
   const root=$("#root");
+  if(window.DEMO){
+    /* No accounts in the demo: every visitor is already staff. */
+    S.adminAuthed=true;
+    if(!h.startsWith("#/admin")){ h="#/admin/overview"; history.replaceState(null,"",h); }
+  }
   if(RECOVERY||RESET_ERR){ root.innerHTML=resetScreen(); return; }
   if(h==="#/forgot"){ root.innerHTML=forgotScreen(); return; }
   if(h==="#/login"){ root.innerHTML=adminLogin(); return; }
@@ -2361,7 +2366,6 @@ function adminLogin(){
       <div class="al-eyebrow">Staff Console</div>
       <h1 class="al-h">Sign in</h1>
       <p class="al-sub">Touchline internal operations.</p>
-      ${window.DEMO?`<p class="al-sub" style="margin-top:-6px"><b>Demo:</b> sign in with any email and password. Changes stay in this browser.</p>`:""}
       <label class="fl">Work email</label>
       <input type="email" id="al-email" placeholder="you@example.com" autocomplete="username">
       <label class="fl" style="margin-top:12px">Password</label>
@@ -2540,12 +2544,12 @@ function adminFrame(h){
     <div class="logo"><img src="${LOGOW}" alt="Touchline"><div class="portal">Staff Console</div></div>
     <nav>${nav}</nav>
     <div class="acct"><div class="av">${PIPE_LIVE&&S.staffName?esc(initials(S.staffName)):"TL"}</div><div><div class="nm">${PIPE_LIVE&&S.staffName?esc(S.staffName):"Touchline Operations"}</div><div class="rl">${PIPE_LIVE?"Staff account":"Demo access"}</div></div></div>
-    <div class="sbfoot">${PIPE_LIVE?`<a onclick="go('#/admin/password')">Change password</a> · `:""}${window.DEMO?`<a onclick="resetDemo()">Reset demo</a> · `:""}<a onclick="adminSignOut()">Sign out</a></div>
+    <div class="sbfoot">${window.DEMO?`<a onclick="resetDemo()">Reset demo</a>`:`${PIPE_LIVE?`<a onclick="go('#/admin/password')">Change password</a> · `:""}<a onclick="adminSignOut()">Sign out</a>`}</div>
   </aside>
   <div class="main">
     <div class="top"><button class="sbtog" onclick="toggleSB()" title="${S.sbCollapsed?'Show side panel':'Hide side panel'}" aria-label="Toggle side panel">${ico('panel',15)}</button><h1>${title}</h1><span class="sp"></span>
-      ${themeBtn("themetog")}<span class="chip">${PIPE_LIVE?"Staff account":(PIPE_CHECKING?"Checking sign-in…":"Demo access")}</span>
-      <button class="switch" onclick="go('#/')">Exit console →</button>
+      ${themeBtn("themetog")}<span class="chip">${window.DEMO?"Demo · fictional data":PIPE_LIVE?"Staff account":(PIPE_CHECKING?"Checking sign-in…":"Demo access")}</span>
+      ${window.DEMO?"":`<button class="switch" onclick="go('#/')">Exit console →</button>`}
     </div>
     <div class="content">${body}</div>
   </div>
@@ -2658,6 +2662,7 @@ function dashBars(rows,max,cls){
 }
 function adminDashboard(){
   ensurePipe();
+  if(!PIPE_LIVE&&PIPE_CHECKING) return `<div class="panel"><div class="empty">Loading…</div></div>`;
   if(!PIPE_LIVE) return adminOverview();
   const c=dashCounts(), all=pipeRows().filter(p=>!p.archived), act=all.filter(p=>p.outcome==="active");
   snapIfDue(c);

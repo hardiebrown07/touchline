@@ -210,24 +210,17 @@
   };
 
   /* ---------- auth ---------- */
-  const SKEY = "touchline_demo_session";
-  const listeners = [];
-  const session = () => { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } };
-  const emit = (ev, s) => listeners.forEach((fn) => { try { fn(ev, s); } catch (e) {} });
+  // The demo has no accounts: there is always one signed-in staff user.
+  const SESSION = { access_token: "demo", user: { id: "demo-staff", email: "demo@touchline.example" } };
+  const ok = async (data) => ({ data, error: null });
   const auth = {
-    async getSession() { return { data: { session: session() }, error: null }; },
-    async getUser() { const s = session(); return { data: { user: s && s.user }, error: null }; },
-    async signInWithPassword({ email }) {
-      // Any address works in the demo; the account is always a staff account.
-      const s = { access_token: "demo", user: { id: "demo-staff", email: email || "demo@touchline.example" } };
-      try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {}
-      emit("SIGNED_IN", s); return { data: { session: s, user: s.user }, error: null };
-    },
-    async signOut() { try { localStorage.removeItem(SKEY); } catch (e) {} emit("SIGNED_OUT", null); return { error: null }; },
-    async updateUser() { return { data: {}, error: null }; },
-    async refreshSession() { return { data: { session: session() }, error: null }; },
-    async resetPasswordForEmail() { return { data: {}, error: null }; },
-    onAuthStateChange(fn) { listeners.push(fn); return { data: { subscription: { unsubscribe() {} } } }; },
+    getSession: () => ok({ session: SESSION }),
+    refreshSession: () => ok({ session: SESSION }),
+    signInWithPassword: () => ok({ session: SESSION, user: SESSION.user }),
+    signOut: () => ok({}),
+    updateUser: () => ok({}),
+    resetPasswordForEmail: () => ok({}),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
   };
 
   const client = { from: (t) => new Query(t), auth };

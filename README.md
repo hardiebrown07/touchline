@@ -10,7 +10,7 @@ Touchline is the staff console for a sports-recruitment agency. Staff track ever
 
 This repository is a sanitised demo of a system I built for a real agency, which uses the production version day to day. The client's name, branding and data have been removed. Every athlete and lead in the demo is fictional. The university figures and course lists are real public data from HESA.
 
-In the demo you can sign in to the staff console with any email and password. Changes are saved in your own browser and can be cleared with "Reset demo".
+The demo opens straight into the staff console with no sign-in. Production requires a staff account. Changes are saved in your own browser and can be cleared with "Reset demo".
 
 ## How it works
 
@@ -35,7 +35,7 @@ When an athlete has transferred, staff add one link per school. The seasons are 
 
 **University directory.** `scripts/` turns HESA open data into the directory: student numbers, international share, and course-level outcomes from Discover Uni, weighted by course population. Course lists run to over 3,000 rows, past PostgREST's 1,000-row response cap, so reads are paged explicitly.
 
-**Demo mode** (`demo/backend.js`). The demo has no database. A small stand-in implements the part of the supabase-js client the app uses (select, filters, ordering, paging, insert, upsert, update, delete, and email/password auth), plus the two write endpoints. It serves `demo/seed.json` and generates fictional athletes, leads and calls dated relative to today. `index.html` runs unchanged against it.
+**Demo mode** (`demo/backend.js`). The demo has no database. A small stand-in implements the part of the supabase-js client the app uses (select, filters, ordering, paging, insert, upsert, update and delete, with a fixed staff session in place of auth), plus the two write endpoints. It serves `demo/seed.json` and generates fictional athletes, leads and calls dated relative to today. `index.html` runs unchanged against it.
 
 ## Stack
 
