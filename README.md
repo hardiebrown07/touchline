@@ -44,7 +44,7 @@ When an athlete has transferred, staff add one link per school. The seasons are 
 - Supabase: Postgres, row level security, Auth
 - Calendly API
 - HESA and Discover Uni open data, NCAA member directory
-- Hosted on Vercel
+- Demo hosted on GitHub Pages, with the importer function on Vercel. Production runs entirely on Vercel
 
 ## Running it locally
 
@@ -70,7 +70,7 @@ To run against a real database instead of the demo backend:
 
 ## Status
 
-Demo build, live at https://touchline-crm.vercel.app. The production version is private and in use by the client.
+Demo build, live at https://hardiebrown07.github.io/touchline/. The production version is private and in use by the client.
 
 Known limitations:
 

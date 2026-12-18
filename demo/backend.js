@@ -244,6 +244,10 @@
     if (url.startsWith("/api/calendly")) {
       return json({ ok: true, events: 0, checked: 0, matched: 0, created: 0, meetings: 0, fields_filled: 0, skipped_unknown: 0, demo: true });
     }
+    // GitHub Pages only serves files, so the importer runs on the Vercel copy.
+    if (url.startsWith("/api/import") && location.hostname.endsWith("github.io")) {
+      return realFetch("https://touchline-crm.vercel.app" + url, opts);
+    }
     return realFetch(u, opts);
   };
 })();
