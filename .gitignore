@@ -1,0 +1,10 @@
+.DS_Store
+.vercel/
+.env*
+!.env.example
+__pycache__/
+*.pyc
+supabase/.temp/
+data/
+*.zip
+.vercel

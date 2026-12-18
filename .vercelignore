@@ -1,0 +1,5 @@
+scripts/
+supabase/
+docs/
+README.md
+.env*
