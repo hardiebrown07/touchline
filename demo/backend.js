@@ -11,7 +11,7 @@
  * localStorage, so each visitor gets their own copy. "Reset demo" clears it.
  */
 (function () {
-  const KEY = "touchline_demo_db_v3";
+  const KEY = "touchline_demo_db_v4";
   const DAY = 86400e3;
   const now = Date.now();
   const iso = (t) => new Date(t).toISOString();
@@ -123,7 +123,9 @@
       acts.push({ id: uuid(), prospect_id: id, body: "Added to the pipeline", icon: "user", created_at: iso(created) });
       if (stage && stage !== "intro") acts.push({ id: uuid(), prospect_id: id, body: "Moved to <b>" + stage.replace("newintake", "second call to book") + "</b>", icon: "flag", created_at: iso(updated) });
       if (i % 4 === 0 && outcome === "active") {
-        const t = now + (1 + (i % 6)) * DAY + 14 * 3600e3;
+        const day = new Date(now + (1 + (i % 6)) * DAY);
+        while (day.getUTCDay() % 6 === 0) day.setUTCDate(day.getUTCDate() + 1);
+        const t = day.setUTCHours(14 + (i % 4), i % 8 ? 30 : 0, 0, 0);
         meets.push({ id: uuid(), prospect_id: id, kind: pick(["Discovery Call", "Second Call", "Parent Call"]), starts_at: iso(t), ends_at: iso(t + 1800e3),
           status: "scheduled", host: STAFF[i % 3], join_url: null, summary: null, calendly_invitee_uri: "demo-" + id, calendly_event_uri: "demo-ev-" + id, calendly_updated_at: iso(now) });
         acts.push({ id: uuid(), prospect_id: id, body: "Calendly: <b>Discovery Call</b> booked", icon: "mail", created_at: iso(now - 2 * DAY) });
