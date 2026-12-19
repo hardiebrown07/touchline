@@ -11,7 +11,7 @@
  * localStorage, so each visitor gets their own copy. "Reset demo" clears it.
  */
 (function () {
-  const KEY = "touchline_demo_db_v2";
+  const KEY = "touchline_demo_db_v3";
   const DAY = 86400e3;
   const now = Date.now();
   const iso = (t) => new Date(t).toISOString();
@@ -70,7 +70,7 @@
         division: div, conference: CONFERENCES[i % CONFERENCES.length], height: `5-${6 + (i % 6)}`, hometown: pick(["Portland, OR", "Austin, TX", "Columbus, OH", "Denver, CO", "Raleigh, NC", "Madison, WI"]),
         major: pick(["Business", "Kinesiology", "Psychology", "Biology", "Economics", "Sport Management"]),
         gpa: Math.round((3 + rnd() * 0.9) * 10) / 10, grad_year: 2027, seeking_level: pick(["Postgraduate", "Undergraduate"]),
-        seeking_region: "Scotland", photo_url: null, status: i % 5 === 4 ? "pending" : "verified",
+        seeking_region: "Scotland", photo_url: `assets/players/${name.toLowerCase().replace(/[^a-z]+/g, "-")}.jpg`, status: i % 5 === 4 ? "pending" : "verified",
         stats: {
           strip: line === "GK"
             ? [[String(gp), "GP"], [String(150 + Math.floor(rnd() * 80)), "Saves"], [".78" + (i % 9), "SV%"], [String(8 + i % 9), "Shutouts"], ["1.1" + (i % 9), "GAA"]]

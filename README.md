@@ -8,7 +8,7 @@ A recruitment CRM that helps a small agency move US college footballers into UK 
 
 Touchline is the staff console for a sports-recruitment agency. Staff track every lead through a sales pipeline, from first call to signed contract, and see where the business stands on a dashboard. Each player has a profile built from their college roster page, and a directory of Scottish universities holds the figures and course lists staff need when matching a player to a programme.
 
-This repository is a sanitised demo of a system I built for a real agency, which uses the production version day to day. The client's name, branding and data have been removed. Every athlete and lead in the demo is fictional. The university figures and course lists are real public data from HESA.
+This repository is a sanitised demo of a system I built for a real agency, which uses the production version day to day. The client's name, branding and data have been removed. Every athlete and lead in the demo is fictional, and the player headshots are generated images of people who do not exist. The university figures and course lists are real public data from HESA.
 
 The demo opens straight into the staff console with no sign-in. Production requires a staff account. Changes are saved in your own browser and can be cleared with "Reset demo".
 

@@ -1557,7 +1557,7 @@ function toggleTheme(){S.theme=(S&&S.theme==="dark")?"light":"dark";save();rende
 function themeBtn(cls){return `<button class="${cls}" onclick="toggleTheme()" title="Switch theme" aria-label="Switch theme">${ico((S&&S.theme==="dark")?"sun":"moon",cls==="themetog"?15:16)}</button>`;}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function initials(n){return n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();}
-function photoSrc(p){return p?(/^(https?:|data:)/.test(p)?p:(PHOTOS[p]||'')):'';}
+function photoSrc(p){return p?(/^(https?:|data:|assets\/)/.test(p)?p:(PHOTOS[p]||'')):'';}
 /* Roster headshots can be several MB (one is a 6 MB PNG). Sidearm's own image
    service serves a resized copy, so ask for one the size it's shown at. */
 function thumb(u,w){
@@ -1568,7 +1568,7 @@ function thumb(u,w){
   else if(/^https:\/\/(dxbhsrqyrr690|dbukjj6eu5tsf)\.cloudfront\.net\/sidearm\./.test(u)) src=encodeURIComponent(u);
   return src?`https://images.sidearmdev.com/resize?url=${src}&width=${w||240}&type=webp`:u;
 }
-function avatar(a,cls){ const _p=a.photo?(/^(https?:|data:)/.test(a.photo)?thumb(a.photo,/big|hero/.test(cls||'')?640:240):(PHOTOS[a.photo]||'')):''; if(_p) return `<div class="avatar has-img ${cls||''}"><img src="${_p}" alt="${esc(a.name)}" loading="lazy" onerror="this.parentNode.textContent='${esc(initials(a.name)).replace(/'/g,"\\'")}'"></div>`;
+function avatar(a,cls){ const _p=a.photo?(/^(https?:|data:|assets\/)/.test(a.photo)?thumb(a.photo,/big|hero/.test(cls||'')?640:240):(PHOTOS[a.photo]||'')):''; if(_p) return `<div class="avatar has-img ${cls||''}"><img src="${_p}" alt="${esc(a.name)}" loading="lazy" onerror="this.parentNode.textContent='${esc(initials(a.name)).replace(/'/g,"\\'")}'"></div>`;
   return `<div class="avatar ${cls||''}">${initials(a.name)}</div>`; }
 function ago(t){const d=(Date.now()-t)/1000;if(d<3600)return Math.max(1,Math.round(d/60))+"m ago";if(d<86400)return Math.round(d/3600)+"h ago";return Math.round(d/86400)+"d ago";}
 let toastTimer;
@@ -1878,7 +1878,7 @@ function careerTable(a){
   return `<div class="tbl-wrap"><table class="stats"><thead><tr>${["Season","GP","GS","G","A","Pts","Sh","Sh%","SOG","SOG%","GW","PK","Min"].concat(multi?["School"]:[]).map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function dossier(a,{badges,actions,back}){
-  const _p=a.photo?(/^(https?:|data:)/.test(a.photo)?a.photo:(PHOTOS[a.photo]||'')):'';
+  const _p=a.photo?(/^(https?:|data:|assets\/)/.test(a.photo)?a.photo:(PHOTOS[a.photo]||'')):'';
   const img=_p?`<div class="dh-img" style="background-image:url(${_p})"></div>`:'';
   return `
   ${back||''}
